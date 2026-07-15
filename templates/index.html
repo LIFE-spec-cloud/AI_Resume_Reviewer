@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redline — AI Resume Reviewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,500&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark">§</span>
+        <span class="brand-name">Redline</span>
+      </div>
+      <p class="brand-tag">An AI editor that marks up your resume the way a recruiter would — in red pen.</p>
+    </div>
+  </header>
+
+  <main class="desk">
+
+    <section class="intake" id="intake-section">
+      <div class="sheet">
+        <div class="sheet-label">
+          <span class="tab-number">01</span>
+          <label for="job-description">The role</label>
+        </div>
+        <textarea id="job-description" placeholder="Paste the job description here — the more specific, the sharper the markup."></textarea>
+      </div>
+
+      <div class="sheet">
+        <div class="sheet-label">
+          <span class="tab-number">02</span>
+          <label for="resume-text">Your resume</label>
+        </div>
+        <textarea id="resume-text" placeholder="Paste your resume text here (plain text is fine — no need to format it)."></textarea>
+      </div>
+    </section>
+
+    <div class="submit-row">
+      <button id="analyze-btn" class="pen-button">
+        <span class="pen-button-label">Mark it up</span>
+        <span class="pen-button-nib"></span>
+      </button>
+      <p id="error-message" class="error-message" hidden></p>
+    </div>
+
+    <section id="results" class="results" hidden>
+
+      <div class="verdict">
+        <div class="stamp" id="score-stamp">
+          <div class="stamp-ring">
+            <span class="stamp-score" id="score-number">—</span>
+            <span class="stamp-out-of">/ 100</span>
+          </div>
+          <span class="stamp-verdict" id="stamp-verdict">MATCH</span>
+        </div>
+        <div class="verdict-text">
+          <span class="sheet-label-inline">the verdict</span>
+          <p id="summary-text">—</p>
+        </div>
+      </div>
+
+      <div class="columns">
+        <div class="column">
+          <span class="sheet-label-inline matched">on the page</span>
+          <ul class="chip-list matched-list" id="matched-list"></ul>
+        </div>
+        <div class="column">
+          <span class="sheet-label-inline missing">not on the page</span>
+          <ul class="chip-list missing-list" id="missing-list"></ul>
+        </div>
+      </div>
+
+      <div class="margin-notes">
+        <span class="sheet-label-inline">margin notes</span>
+        <p class="margin-notes-sub">Where the red pen went, and what to do about it.</p>
+        <ol class="notes-list" id="gaps-list"></ol>
+      </div>
+
+      <div class="strengths-block">
+        <span class="sheet-label-inline strengths">keep these</span>
+        <ul class="notes-list plain" id="strengths-list"></ul>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="colophon">
+    <p>Built for FORGETRACK 2026 · Tech Track Final Project — SAE DTU · Powered by the Gemini API</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
