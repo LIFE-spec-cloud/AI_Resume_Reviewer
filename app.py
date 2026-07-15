@@ -1,12 +1,3 @@
-"""
-AI Resume Reviewer
-FORGETRACK 2026 · Tech Track · Final Project
-
-Flask app that takes a job description + resume text, sends both to the
-Gemini API, and returns a structured critique: match score, matched
-keywords, missing keywords/gaps, and specific improvement suggestions.
-"""
-
 import os
 import json
 import re
@@ -18,12 +9,9 @@ load_dotenv()
 
 app = Flask(__name__)
 
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash")
-GEMINI_URL = (
-    f"https://generativelanguage.googleapis.com/v1beta/models/"
-    f"{GEMINI_MODEL}:generateContent"
-)
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 ANALYSIS_PROMPT = """You are an expert technical recruiter and resume coach.
 Compare the RESUME against the JOB DESCRIPTION below and return ONLY a
@@ -86,9 +74,9 @@ def analyze():
     if not job_description or not resume_text:
         return jsonify({"error": "Both job description and resume text are required."}), 400
 
-    if not GEMINI_API_KEY:
+    if not GROQ_API_KEY:
         return jsonify({
-            "error": "GEMINI_API_KEY is not set on the server. Add it to your .env file."
+            "error": "GROQ_API_KEY is not set on the server. Add it to your .env file."
         }), 500
 
     prompt = ANALYSIS_PROMPT.format(
@@ -96,27 +84,40 @@ def analyze():
         resume_text=resume_text,
     )
 
+    headers = {
+        "Authorization": f"Bearer {GROQ_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "model": GROQ_MODEL,
+        "messages": [
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ],
+        "temperature": 0.3,
+        "response_format": {"type": "json_object"}  # Forces Groq to output JSON compliant text
+    }
+
     try:
         response = requests.post(
-            GEMINI_URL,
-            params={"key": GEMINI_API_KEY},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
-                    "temperature": 0.3,
-                    "responseMimeType": "application/json",
-                },
-            },
-            timeout=30,
+            GROQ_URL,
+            headers=headers,
+            json=payload,
+            timeout=30
         )
         response.raise_for_status()
-        payload = response.json()
-        raw_text = payload["candidates"][0]["content"]["parts"][0]["text"]
+        
+        payload_data = response.json()
+        raw_text = payload_data["choices"][0]["message"]["content"]
         result = extract_json(raw_text)
+        
     except requests.exceptions.RequestException as exc:
-        return jsonify({"error": f"Gemini API request failed: {exc}"}), 502
+        return jsonify({"error": f"Groq API request failed: {exc}"}), 502
     except (KeyError, IndexError, ValueError, json.JSONDecodeError) as exc:
-        return jsonify({"error": f"Could not parse Gemini response: {exc}"}), 502
+        return jsonify({"error": f"Could not parse Groq response: {exc}"}), 502
 
     return jsonify(result)
 
